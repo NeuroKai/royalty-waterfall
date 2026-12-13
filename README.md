@@ -1,4 +1,10 @@
-# royalty-waterfall
+# Royalty Waterfall
+
+**Open-source music royalty calculator and independent music deal simulator.**
+
+[Try the browser calculator](https://neurokai.github.io/royalty-waterfall/) · [Releases](https://github.com/NeuroKai/royalty-waterfall/releases) · [CI results](https://github.com/NeuroKai/royalty-waterfall/actions) · [Report an issue](https://github.com/NeuroKai/royalty-waterfall/issues)
+
+The browser calculator supports a two-participant scenario and explicit fee and recoupment assumptions. The Python library supports multiple participants and remains the reference implementation. No contract interpretation or guarantee of payment is implied.
 
 Open, dependency-free simulator for the order money actually moves in an
 independent music deal:
@@ -14,10 +20,8 @@ Every stage is computed in integer cents with largest-remainder allocation,
 so payouts always add up exactly. No rounding drift, no lost cent, no
 spreadsheet quietly eating money between tabs.
 
-Built and maintained by [NeuroKai](https://github.com/NeuroKai), a public lab
-for AI x music infrastructure, from real digital distribution operations:
-white-label deals, catalog migration, advances and royalty splits negotiated
-every week.
+Built and maintained by [NeuroKai](https://github.com/NeuroKai), an independent open-source project focused on music business infrastructure,
+including distribution fees, advances and royalty splits.
 
 ## Why this exists
 
@@ -76,6 +80,10 @@ No dependencies. Python 3.9+.
 - Multiple advances with different recoupment rates
 - CSV statements in, per-participant report out
 - Cross-collateralization between releases
+
+## Help validate this model
+
+Use synthetic values to reproduce a scenario. If a calculation differs from your expectation, open an issue with the inputs, expected result, actual result and version. Do not share contracts, statements or personal data. Independent validation is welcome.
 
 ## License
 
