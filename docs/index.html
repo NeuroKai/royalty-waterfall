@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royalty Waterfall Calculator · NeuroKai</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0A101B;color:#F0F5FA;margin:0;padding:2rem 1rem}
+main{max-width:640px;margin:auto}h1{font-size:1.8rem}.accent{color:#48DCD2}
+label{display:block;margin-top:1rem}input{width:100%;background:#152132;color:#F0F5FA;border:1px solid #48DCD2;border-radius:8px;padding:.6rem;box-sizing:border-box}
+button{background:#48DCD2;color:#0A101B;border:0;border-radius:8px;padding:.7rem 1.4rem;font-weight:700;cursor:pointer;margin-top:1.2rem}
+table{width:100%;margin-top:1.2rem;border-collapse:collapse}td{padding:.4rem 0;border-bottom:1px solid #2a3a52}
+a{color:#987AFF}.note{opacity:.75;font-size:.9rem}
+</style></head><body><main>
+<h1>Royalty <span class="accent">Waterfall</span> Calculator</h1>
+<p>Model the order money moves in an independent music deal. Runs in your browser, nothing is uploaded.</p>
+<label>Gross revenue (USD)<input id="gross" type="number" value="1000" min="0" step="0.01"></label>
+<label>Distributor / platform fee (%)<input id="fee" type="number" value="20" min="0" max="100"></label>
+<label>Advance to recoup (USD)<input id="adv" type="number" value="100" min="0" step="0.01"></label>
+<label>Artist split (%)<input id="artist" type="number" value="70" min="0" max="100"></label>
+<button onclick="run()">Simulate</button>
+<table id="out"></table>
+<p class="note">Deterministic math in exact cents. A model with explicit assumptions, not a revenue guarantee. Part of <a href="https://github.com/NeuroKai/royalty-waterfall">royalty-waterfall</a> by NeuroKai.</p>
+<script>
+function money(c){return '$'+(c/100).toFixed(2)}
+function run(){
+ const gross=Math.round(+document.getElementById('gross').value*100);
+ const feePct=+document.getElementById('fee').value;
+ const adv=Math.round(+document.getElementById('adv').value*100);
+ const artistPct=+document.getElementById('artist').value;
+ const fee=Math.round(gross*feePct/100);
+ const afterFee=gross-fee;
+ const recouped=Math.min(adv,afterFee);
+ const net=afterFee-recouped;
+ const artist=Math.round(net*artistPct/100);
+ const label=net-artist;
+ const rows=[['Gross revenue',gross],['Distributor fee',-fee],['Advance recouped',-recouped],['Net to split',net],['Artist ('+artistPct+'%)',artist],['Label ('+(100-artistPct)+'%)',label],['Advance remaining',adv-recouped]];
+ document.getElementById('out').innerHTML=rows.map(([k,v])=>'<tr><td>'+k+'</td><td style="text-align:right">'+money(v)+'</td></tr>').join('');
+}
+run();
+</script></main></body></html>
