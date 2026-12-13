@@ -57,6 +57,10 @@ result = simulate(
 print(result["payouts_cents"])  # {'Artist': 49000, 'Label': 21000}
 ```
 
+## Calculation policy
+
+Amounts are nonnegative integer cents. Percentages must be finite, between 0 and 100, and splits must total exactly 100. Fee rounding is nearest cent, ties to even; net payouts use exact rational largest-remainder allocation (ties follow participant input order). This is a scenario model, not contract interpretation.
+
 ## Tests
 
 ```bash
