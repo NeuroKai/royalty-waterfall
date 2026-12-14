@@ -17,6 +17,9 @@ classifiers = [
   "Topic :: Multimedia :: Sound/Audio",
 ]
 
+[project.scripts]
+royalty-waterfall = "waterfall:main"
+
 [project.urls]
 Homepage = "https://github.com/NeuroKai/royalty-waterfall"
 
