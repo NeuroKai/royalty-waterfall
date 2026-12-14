@@ -88,3 +88,7 @@ Use synthetic values to reproduce a scenario. If a calculation differs from your
 ## License
 
 MIT
+
+## Agent Skill
+
+Copy the complete `skills/royalty-waterfall` folder into `~/.agents/skills/` (Codex) or `~/.claude/skills/` (Claude Code), after reviewing it. Start a new session and invoke the skill. See [SKILL.md](skills/royalty-waterfall/SKILL.md).
