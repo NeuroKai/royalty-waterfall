@@ -1,3 +1,5 @@
+<p align="center"><a href="https://github.com/NeuroKai"><img src="https://raw.githubusercontent.com/NeuroKai/NeuroKai/main/brand/social-royalty-waterfall.svg" alt="royalty-waterfall | NeuroKai" width="100%"></a></p>
+
 # Royalty Waterfall
 
 **Open-source music royalty calculator and independent music deal simulator.**
