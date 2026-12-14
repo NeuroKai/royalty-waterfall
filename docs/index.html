@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Royalty Waterfall Calculator · NeuroKai</title>
+<title>Free Music Royalty Waterfall Calculator · NeuroKai</title>
+<meta name="description" content="Simulate distributor fees, advance recoupment and artist-label royalty splits locally in your browser. Open-source music deal calculator.">
+<meta property="og:title" content="Music Royalty Waterfall Calculator · NeuroKai">
+<meta property="og:description" content="Model distributor fees, advance recoupment and artist-label splits.">
 <style>
 body{font-family:system-ui,sans-serif;background:#0A101B;color:#F0F5FA;margin:0;padding:2rem 1rem}
 main{max-width:640px;margin:auto}h1{font-size:1.8rem}.accent{color:#48DCD2}
@@ -13,27 +16,43 @@ a{color:#987AFF}.note{opacity:.75;font-size:.9rem}
 <h1>Royalty <span class="accent">Waterfall</span> Calculator</h1>
 <p>Model the order money moves in an independent music deal. Runs in your browser, nothing is uploaded.</p>
 <label>Gross revenue (USD)<input id="gross" type="number" value="1000" min="0" step="0.01"></label>
-<label>Distributor / platform fee (%)<input id="fee" type="number" value="20" min="0" max="100"></label>
+<label>Distributor / platform fee (%)<input id="fee" type="number" value="20" min="0" max="100" step="any"></label>
 <label>Advance to recoup (USD)<input id="adv" type="number" value="100" min="0" step="0.01"></label>
-<label>Artist split (%)<input id="artist" type="number" value="70" min="0" max="100"></label>
+<label>Artist split (%)<input id="artist" type="number" value="70" min="0" max="100" step="any"></label>
 <button onclick="run()">Simulate</button>
-<table id="out"></table>
+<p id="error" role="alert"></p>
+<table id="out" aria-label="Royalty calculation results"></table>
+<p class="note">Enter monetary amounts with up to two decimal places and percentages with up to six decimal places. Fee ties round to even; payout ties follow artist-first participant order. For other participant structures, use the Python library.</p>
 <p class="note">Deterministic math in exact cents. A model with explicit assumptions, not a revenue guarantee. Part of <a href="https://github.com/NeuroKai/royalty-waterfall">royalty-waterfall</a> by NeuroKai.</p>
 <script>
-function money(c){return '$'+(c/100).toFixed(2)}
+function parseDecimal(value, places, maxWhole=15) {
+  if (!new RegExp("^\\d{1,"+maxWhole+"}(?:\\.\\d{1,"+places+"})?$").test(value)) throw new Error("Enter a nonnegative decimal with at most "+places+" decimal places.");
+  const [whole,frac=""]=value.split(".");
+  return BigInt(whole)*10n**BigInt(places)+BigInt(frac.padEnd(places,"0")||"0");
+}
+function calculate(grossText,feeText,advanceText,artistText){
+  const gross=parseDecimal(grossText,2), advance=parseDecimal(advanceText,2);
+  const den=100000000n, feePct=parseDecimal(feeText,6,3), artistPct=parseDecimal(artistText,6,3);
+  if(feePct>den||artistPct>den)throw new Error("Percentages must be between 0 and 100.");
+  const numerator=gross*feePct;
+  let fee=numerator/den; const rem=numerator%den;
+  if(rem*2n>den||(rem*2n===den&&fee%2n===1n))fee++;
+  const afterFee=gross-fee, recouped=advance<afterFee?advance:afterFee, net=afterFee-recouped;
+  const artistRaw=net*artistPct, labelRaw=net*(den-artistPct);
+  let artist=artistRaw/den, label=labelRaw/den;
+  if(artist+label<net){if(artistRaw%den>=labelRaw%den)artist++;else label++;}
+  return {gross,fee,recouped,net,artist,label,remaining:advance-recouped};
+}
+function money(c){const sign=c<0n?"-":"";const a=c<0n?-c:c;return sign+"$"+String(a/100n)+"."+String(a%100n).padStart(2,"0")}
 function run(){
- const gross=Math.round(+document.getElementById('gross').value*100);
- const feePct=+document.getElementById('fee').value;
- const adv=Math.round(+document.getElementById('adv').value*100);
- const artistPct=+document.getElementById('artist').value;
- const fee=Math.round(gross*feePct/100);
- const afterFee=gross-fee;
- const recouped=Math.min(adv,afterFee);
- const net=afterFee-recouped;
- const artist=Math.round(net*artistPct/100);
- const label=net-artist;
- const rows=[['Gross revenue',gross],['Distributor fee',-fee],['Advance recouped',-recouped],['Net to split',net],['Artist ('+artistPct+'%)',artist],['Label ('+(100-artistPct)+'%)',label],['Advance remaining',adv-recouped]];
- document.getElementById('out').innerHTML=rows.map(([k,v])=>'<tr><td>'+k+'</td><td style="text-align:right">'+money(v)+'</td></tr>').join('');
+ const target=document.getElementById("out"),error=document.getElementById("error");
+ target.replaceChildren(); error.textContent="";
+ try{
+  const read=id=>document.getElementById(id).value;
+  const r=calculate(read("gross"),read("fee"),read("adv"),read("artist"));
+  const rows=[["Gross revenue",r.gross],["Distributor fee",-r.fee],["Advance recouped",-r.recouped],["Net to split",r.net],["Artist",r.artist],["Label",r.label],["Advance remaining",r.remaining]];
+  for(const [label,value] of rows){const tr=document.createElement("tr"); const a=document.createElement("td"),b=document.createElement("td");a.textContent=label;b.textContent=money(value);b.style.textAlign="right";tr.append(a,b);target.append(tr)}
+ }catch(e){error.textContent=e.message}
 }
 run();
 </script></main></body></html>
