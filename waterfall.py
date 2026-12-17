@@ -29,14 +29,18 @@ from __future__ import annotations
 
 import argparse
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 
 
 def _allocate(total_cents: int, weights: dict[str, Decimal]) -> dict[str, int]:
     """Split ``total_cents`` by percentage weights, exact to the cent."""
-    weight_sum = sum(weights.values())
+    if any(not value.is_finite() or not 0 <= value <= 100 for value in weights.values()):
+        raise ValueError("Each split must be finite and between 0 and 100")
+    exact = {name: Fraction(value) for name, value in weights.items()}
+    weight_sum = sum(exact.values())
     if weight_sum != Decimal(100):
         raise ValueError(f"split percentages must add up to 100, got {weight_sum}")
-    raw = {name: (Decimal(total_cents) * pct / Decimal(100)) for name, pct in weights.items()}
+    raw = {name: (total_cents * pct / 100) for name, pct in exact.items()}
     floors = {name: int(value) for name, value in raw.items()}
     leftover = total_cents - sum(floors.values())
     # Hand the leftover cents to the largest fractional remainders first.
@@ -66,21 +70,30 @@ def simulate(
         A dict with every stage in cents: distributor fee, recouped amount,
         remaining advance, net distributable, and per-participant payouts.
     """
-    if gross_cents < 0:
+    if type(gross_cents) is not int or gross_cents < 0:
         raise ValueError("gross_cents cannot be negative")
-    if advance_cents < 0:
+    if type(advance_cents) is not int or advance_cents < 0:
         raise ValueError("advance_cents cannot be negative")
-    fee = Decimal(str(fee_percent))
-    if fee < 0 or fee > 100:
+    try:
+        fee = Decimal(str(fee_percent))
+    except (InvalidOperation, ValueError) as exc:
+        raise ValueError("Invalid fee percentage") from exc
+    if not fee.is_finite() or fee < 0 or fee > 100:
         raise ValueError("fee_percent must be between 0 and 100")
     if not splits:
         raise ValueError("at least one split participant is required")
 
-    fee_cents = int((Decimal(gross_cents) * fee / Decimal(100)).quantize(Decimal("1")))
+    fee_cents = round(gross_cents * Fraction(fee) / 100)
     after_fee = gross_cents - fee_cents
     recouped = min(advance_cents, after_fee)
     net = after_fee - recouped
-    payouts = _allocate(net, {name: Decimal(str(pct)) for name, pct in splits.items()})
+    if any(not isinstance(name, str) or not name.strip() for name in splits):
+        raise ValueError("Participant names must be nonempty")
+    try:
+        weights = {name: Decimal(str(pct)) for name, pct in splits.items()}
+    except (InvalidOperation, ValueError) as exc:
+        raise ValueError("Invalid split percentage") from exc
+    payouts = _allocate(net, weights)
 
     return {
         "gross_cents": gross_cents,
@@ -111,7 +124,7 @@ def _parse_split(value: str) -> tuple[str, Decimal]:
 
 
 def _fmt(cents: int) -> str:
-    return f"{cents / 100:,.2f}"
+    return f"{cents // 100:,}.{cents % 100:02d}"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -125,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if len(dict(args.split)) != len(args.split):
+        parser.error("Duplicate participant names")
     result = simulate(
         args.gross,
         fee_percent=args.fee,
