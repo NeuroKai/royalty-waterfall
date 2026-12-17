@@ -33,6 +33,14 @@ can answer the only question that matters: "if the song makes 10,000, what
 lands in my account?" This tool answers that in one command, before the
 contract is signed, not after the first statement arrives.
 
+## Install
+
+```bash
+pip install royalty-waterfall
+```
+
+Also on [PyPI](https://pypi.org/project/royalty-waterfall/).
+
 ## Usage
 
 ```bash
