@@ -22,7 +22,9 @@ const html = fs.readFileSync('docs/index.html','utf8');
 const code = html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/run\(\);\s*$/, '');
 const context = vm.createContext({});
 vm.runInContext(code, context);
+const scenarios = JSON.parse(fs.readFileSync('examples/scenarios.json', 'utf8'));
 for (const [args, expected] of [
+ ...scenarios.map(item => [item.input, item.expected_cents]),
  [['10000','20','1000','70'],['1000000','200000','100000','700000','490000','210000','0']],
  [['0.01','50','0','50'],['1','0','0','1','1','0','0']],
  [['0.03','50','0','50'],['3','2','0','1','1','0','0']],
