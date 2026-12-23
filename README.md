@@ -6,7 +6,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/royalty-waterfall)](https://pypi.org/project/royalty-waterfall/) [![CI](https://github.com/NeuroKai/royalty-waterfall/actions/workflows/tests.yml/badge.svg)](https://github.com/NeuroKai/royalty-waterfall/actions/workflows/tests.yml)
 
-[Try the browser calculator](https://neurokai.github.io/royalty-waterfall/) · [Releases](https://github.com/NeuroKai/royalty-waterfall/releases) · [CI results](https://github.com/NeuroKai/royalty-waterfall/actions) · [Report an issue](https://github.com/NeuroKai/royalty-waterfall/issues)
+[Try the browser calculator](https://neurokai.github.io/royalty-waterfall/) · [Releases](https://github.com/NeuroKai/royalty-waterfall/releases) · [CI results](https://github.com/NeuroKai/royalty-waterfall/actions) · [Report an issue](https://github.com/NeuroKai/royalty-waterfall/issues) · [Tutorial: why royalty splits lose cents](https://dev.to/neurokai/why-royalty-splits-lose-cents-and-how-to-model-a-waterfall-in-exact-integer-cents-3m45)
 
 The browser calculator supports a two-participant scenario and explicit fee and recoupment assumptions. The Python library supports multiple participants and remains the reference implementation. No contract interpretation or guarantee of payment is implied.
 
