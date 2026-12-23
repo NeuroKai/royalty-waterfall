@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Royalty Waterfall"
+authors:
+  - name: "NeuroKai"
+repository-code: "https://github.com/NeuroKai/royalty-waterfall"
+url: "https://neurokai.github.io/royalty-waterfall/"
+license: MIT
+version: 0.2.0
