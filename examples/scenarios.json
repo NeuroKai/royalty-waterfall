@@ -1,0 +1,37 @@
+[
+  {
+    "case": "zero revenue",
+    "input": ["0", "20", "125", "70"],
+    "expected_cents": ["0", "0", "0", "0", "0", "0", "12500"]
+  },
+  {
+    "case": "half cent fee rounds down to even and artist wins tied remainder",
+    "input": ["0.01", "50", "0", "50"],
+    "expected_cents": ["1", "0", "0", "1", "1", "0", "0"]
+  },
+  {
+    "case": "one and a half cent fee rounds up to even",
+    "input": ["0.03", "50", "0", "50"],
+    "expected_cents": ["3", "2", "0", "1", "1", "0", "0"]
+  },
+  {
+    "case": "advance larger than revenue after fee",
+    "input": ["100", "50", "80", "75"],
+    "expected_cents": ["10000", "5000", "5000", "0", "0", "0", "3000"]
+  },
+  {
+    "case": "fractional fee and split",
+    "input": ["10.01", "12.5", "0.76", "33.33"],
+    "expected_cents": ["1001", "125", "76", "800", "267", "533", "0"]
+  },
+  {
+    "case": "gross cents above common floating point integer precision",
+    "input": ["90071992547409.93", "0", "0", "50"],
+    "expected_cents": ["9007199254740993", "0", "0", "9007199254740993", "4503599627370497", "4503599627370496", "0"]
+  },
+  {
+    "case": "partial balance recouped in full",
+    "input": ["10000", "20", "1000", "70"],
+    "expected_cents": ["1000000", "200000", "100000", "700000", "490000", "210000", "0"]
+  }
+]

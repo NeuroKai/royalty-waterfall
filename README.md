@@ -77,6 +77,14 @@ print(result["payouts_cents"])  # {'Artist': 49000, 'Label': 21000}
 
 Amounts are nonnegative integer cents. Percentages must be finite, between 0 and 100, and splits must total exactly 100. Fee rounding is nearest cent, ties to even; net payouts use exact rational largest-remainder allocation (ties follow participant input order). This is a scenario model, not contract interpretation.
 
+## Reproduce seven synthetic deals
+
+[Download the inputs and expected results](examples/scenarios.json). The browser and Python test suites use the same examples for zero revenue, both fee rounding ties, an outstanding advance, fractional percentages, a large integer and the example above.
+
+Each `input` contains gross amount, fee percentage, advance amount and artist percentage, in that order. The label gets the rest. The `expected_cents` values are gross, fee, amount recouped, net, artist payout, label payout and advance remaining. All numbers are strings to preserve precision when parsing JSON. The amounts are fictional.
+
+In the source checkout, the CLI accepts nonnegative decimal amounts with up to two fractional digits. Sub-cent inputs and scientific notation are rejected. Invalid inputs exit with code 2. The Python library takes integer cents.
+
 ## Tests
 
 ```bash

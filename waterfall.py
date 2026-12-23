@@ -28,6 +28,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import re
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 
@@ -107,20 +108,28 @@ def simulate(
 
 
 def _to_cents(value: str) -> int:
+    # Parse exact cents without rounding through the active Decimal context.
+    if not re.fullmatch(r"[+]?(?:[0-9]+(?:[.][0-9]{0,2})?|[.][0-9]{1,2})", value):
+        raise argparse.ArgumentTypeError("expected a nonnegative amount with at most two decimal places")
+    whole, _, fraction = value.lstrip("+").partition(".")
+    return int(whole or "0") * 100 + int(fraction.ljust(2, "0"))
+
+
+def _percentage(value: str) -> Decimal:
     try:
-        return int((Decimal(value) * 100).quantize(Decimal("1")))
+        number = Decimal(value)
     except InvalidOperation as exc:
-        raise argparse.ArgumentTypeError(f"invalid amount: {value}") from exc
+        raise argparse.ArgumentTypeError("invalid percentage") from exc
+    if not number.is_finite() or not 0 <= number <= 100:
+        raise argparse.ArgumentTypeError("expected a percentage from 0 to 100")
+    return number
 
 
 def _parse_split(value: str) -> tuple[str, Decimal]:
     name, sep, pct = value.rpartition(":")
     if not sep or not name.strip():
         raise argparse.ArgumentTypeError("split must look like 'Artist:70'")
-    try:
-        return name.strip(), Decimal(pct)
-    except InvalidOperation as exc:
-        raise argparse.ArgumentTypeError(f"invalid percentage in split: {value}") from exc
+    return name.strip(), _percentage(pct)
 
 
 def _fmt(cents: int) -> str:
@@ -130,7 +139,7 @@ def _fmt(cents: int) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Simulate a royalty waterfall.")
     parser.add_argument("--gross", required=True, type=_to_cents, help="gross revenue, e.g. 10000.00")
-    parser.add_argument("--fee", type=Decimal, default=Decimal(0), help="distributor fee percent")
+    parser.add_argument("--fee", type=_percentage, default=Decimal(0), help="distributor fee percent")
     parser.add_argument("--advance", type=_to_cents, default=0, help="unrecouped advance balance")
     parser.add_argument(
         "--split", action="append", required=True, type=_parse_split,
@@ -140,12 +149,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if len(dict(args.split)) != len(args.split):
         parser.error("Duplicate participant names")
-    result = simulate(
-        args.gross,
-        fee_percent=args.fee,
-        advance_cents=args.advance,
-        splits=dict(args.split),
-    )
+    try:
+        result = simulate(
+            args.gross,
+            fee_percent=args.fee,
+            advance_cents=args.advance,
+            splits=dict(args.split),
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     print(f"Gross revenue:        {_fmt(result['gross_cents'])}")
     print(f"Distributor fee:     -{_fmt(result['distributor_fee_cents'])}")
     print(f"Advance recouped:    -{_fmt(result['recouped_cents'])}")
