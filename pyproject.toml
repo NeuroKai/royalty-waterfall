@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
 authors = [{ name = "NeuroKai" }]
-keywords = ["music", "royalties", "recoupment", "music-business"]
+keywords = ["music", "royalties", "recoupment", "music-business", "royalty-splits", "advance"]
 classifiers = [
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
@@ -21,7 +21,10 @@ classifiers = [
 royalty-waterfall = "waterfall:main"
 
 [project.urls]
-Homepage = "https://github.com/NeuroKai/royalty-waterfall"
+Homepage = "https://neurokai.github.io/royalty-waterfall/"
+Repository = "https://github.com/NeuroKai/royalty-waterfall"
+Issues = "https://github.com/NeuroKai/royalty-waterfall/issues"
+Changelog = "https://github.com/NeuroKai/royalty-waterfall/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 py-modules = ["waterfall"]
