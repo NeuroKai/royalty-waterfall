@@ -4,6 +4,8 @@
 
 **Open-source music royalty calculator and independent music deal simulator.**
 
+[![PyPI](https://img.shields.io/pypi/v/royalty-waterfall)](https://pypi.org/project/royalty-waterfall/) [![CI](https://github.com/NeuroKai/royalty-waterfall/actions/workflows/tests.yml/badge.svg)](https://github.com/NeuroKai/royalty-waterfall/actions/workflows/tests.yml)
+
 [Try the browser calculator](https://neurokai.github.io/royalty-waterfall/) · [Releases](https://github.com/NeuroKai/royalty-waterfall/releases) · [CI results](https://github.com/NeuroKai/royalty-waterfall/actions) · [Report an issue](https://github.com/NeuroKai/royalty-waterfall/issues)
 
 The browser calculator supports a two-participant scenario and explicit fee and recoupment assumptions. The Python library supports multiple participants and remains the reference implementation. No contract interpretation or guarantee of payment is implied.
